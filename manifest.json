@@ -1,0 +1,10 @@
+{
+  "name": "الأذكار",
+  "short_name": "الأذكار",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#F4E1C3",
+  "theme_color": "#3B5C51",
+  "lang": "ar",
+  "dir": "rtl"
+}

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3B5C51">
+<link rel="manifest" href="manifest.json">
+<title>الأذكار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@font-face {
+  font-family: 'Thmanyah';
+  src: url('Thmanyah.ttf') format('truetype');
+  font-display: swap;
+}
+[data-theme="green"] { --bg:#F4E1C3; --surface:#FBF5EA; --primary:#3B5C51; --accent:#A05E22; --text:#2B2B2B; --on-primary:#F4E1C3; }
+[data-theme="dark"]  { --bg:#1C2421; --surface:#263430; --primary:#3F6557; --accent:#D08A4A; --text:#EFE6D6; --on-primary:#F4E1C3; }
+[data-theme="brown"] { --bg:#F7EFE3; --surface:#FFFFFF; --primary:#A05E22; --accent:#3B5C51; --text:#2B2B2B; --on-primary:#FFFFFF; }
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Amiri', serif;
+  min-height: 100vh;
+}
+header {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--primary); color: var(--on-primary);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; font-size: 24px; font-weight: 700;
+}
+header button {
+  background: none; border: none; color: var(--on-primary);
+  font-size: 24px; cursor: pointer; padding: 4px 8px;
+}
+main { padding: 12px; max-width: 640px; margin: 0 auto; }
+h2 { font-size: 26px; color: var(--accent); margin: 22px 4px 4px; }
+.card {
+  background: var(--surface); border-radius: 18px;
+  padding: 16px 14px 8px; margin: 10px 0;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.dhikr { font-size: 22px; line-height: 1.9; text-align: center; margin: 0 0 8px; }
+.row { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.counter {
+  background: var(--primary); color: var(--on-primary);
+  border: none; cursor: pointer;
+  font-family: 'Thmanyah', 'Amiri', sans-serif;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 88px; height: 88px; border-radius: 50%;
+  box-shadow: 0 3px 6px rgba(0,0,0,.25);
+  -webkit-tap-highlight-color: transparent; user-select: none;
+  transition: transform .08s;
+}
+.counter:active { transform: scale(.94); }
+.counter .num { font-size: 26px; font-weight: 700; line-height: 1; }
+.counter .of { font-size: 13px; opacity: .85; margin-top: 4px; }
+.counter.done { background: var(--accent); }
+body[data-style="1"] .counter { border-radius: 18px; }
+body[data-style="2"] .counter {
+  width: 130px; height: 64px; border-radius: 999px;
+  flex-direction: row; gap: 8px;
+}
+body[data-style="2"] .counter .of { margin-top: 0; }
+.reset {
+  background: none; border: none; color: var(--accent);
+  font-size: 22px; cursor: pointer; padding: 6px 10px;
+}
+#settings { display: none; }
+#settings.open { display: block; }
+.setting-title { font-weight: 700; color: var(--accent); margin: 16px 0 6px; font-size: 20px; }
+.opt {
+  display: block; width: 100%; text-align: right;
+  padding: 12px 14px; margin: 6px 0; border-radius: 12px;
+  border: 2px solid transparent; background: var(--surface); color: var(--text);
+  font-family: inherit; font-size: 18px; cursor: pointer;
+}
+.opt.active { border-color: var(--accent); }
+.danger { color: #B00020; }
+</style>
+</head>
+<body data-theme="green" data-style="0">
+
+<header>
+  <span>الأذكار</span>
+  <button id="gear" aria-label="الإعدادات">⚙</button>
+</header>
+
+<main>
+  <section id="settings">
+    <div class="setting-title">الثيم</div>
+    <div id="themes"></div>
+    <div class="setting-title">شكل زر العداد</div>
+    <div id="shapes"></div>
+    <div class="setting-title">إعادة الضبط</div>
+    <button class="opt danger" id="resetAll">تصفير كل العدادات</button>
+  </section>
+  <div id="list"></div>
+</main>
+
+<script>
+const GROUPS = [
+  { title: "التسبيح والتحميد", items: [
+    ["d001", "سبحان الله", 33],
+    ["d002", "الحمد لله", 33],
+    ["d003", "لا إله إلا الله", null],
+    ["d004", "الله أكبر", 34],
+    ["d005", "لا حول ولا قوة إلا بالله", null],
+    ["d006", "سبحان الله وبحمده", 100],
+    ["d007", "سبحان الله العظيم", null],
+    ["d008", "سبحان الله وبحمده، سبحان الله العظيم", null],
+    ["d009", "سبحان الله العظيم وبحمده", null],
+    ["d010", "سبحان الله والحمد لله ولا إله إلا الله والله أكبر", null],
+    ["d011", "سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته", 3],
+    ["d012", "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير", 100]
+  ]},
+  { title: "الاستغفار والدعاء", items: [
+    ["d013", "أستغفر الله وأتوب إليه", 100],
+    ["d014", "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه", null],
+    ["d015", "اللهم اغفر لي وتب عليَّ، إنك أنت التواب الرحيم", null],
+    ["d016", "اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليَّ، وأبوء بذنبي، فاغفر لي؛ فإنه لا يغفر الذنوب إلا أنت", 1],
+    ["d017", "اللهم أعني على ذكرك وشكرك وحسن عبادتك", null],
+    ["d018", "يا حي يا قيوم، برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين", null],
+    ["d019", "اللهم إني أسألك العفو والعافية في الدنيا والآخرة", null],
+    ["d020", "اللهم إني أسألك الهدى والتقى والعفاف والغنى", null],
+    ["d021", "اللهم مصرف القلوب، صرف قلوبنا على طاعتك", null],
+    ["d022", "اللهم إنك عفو تحب العفو فاعف عني", null],
+    ["d023", "اللهم اغفر لي ذنبي كله، دقَّه وجلَّه، وأوله وآخره، وعلانيته وسرَّه", null]
+  ]},
+  { title: "أذكار الصباح والمساء", items: [
+    ["d024", "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم", 3],
+    ["d025", "رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً", 3],
+    ["d026", "اللهم لك الحمد كما ينبغي لجلال وجهك وعظيم سلطانك", null],
+    ["d027", "اللهم إني أصبحت أشهدك وأشهد حملة عرشك وملائكتك وجميع خلقك أنك أنت الله لا إله إلا أنت وحدك لا شريك لك وأن محمداً عبدك ورسولك", 4],
+    ["d028", "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير", 1],
+    ["d029", "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير", 1],
+    ["d030", "اللهم فاطر السماوات والأرض، عالم الغيب والشهادة، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت، أعوذ بك من شر نفسي وشر الشيطان وشِركه", 1],
+    ["d031", "اللهم إني أسألك خير هذا اليوم وخير ما بعده، وأعوذ بك من شر هذا اليوم وشر ما بعده", 1],
+    ["d032", "اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والبخل والجبن، وضَلَع الدَّين وغلبة الرجال", 1],
+    ["d033", "اللهم إني أعوذ بك من زوال نعمتك، وتحوّل عافيتك، وفجاءة نقمتك، وجميع سخطك", 1]
+  ]},
+  { title: "أدعية متفرقة", items: [
+    ["d034", "اللهم إني أسألك الجنة وأعوذ بك من النار", 3],
+    ["d035", "اللهم إني ظلمت نفسي ظلماً كثيراً، ولا يغفر الذنوب إلا أنت، فاغفر لي مغفرة من عندك وارحمني، إنك أنت الغفور الرحيم", null],
+    ["d036", "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار", null],
+    ["d037", "رب اغفر لي وارحمني واهدني وعافني وارزقني", null],
+    ["d038", "اللهم صلِّ وسلم على نبينا محمد", null],
+    ["d039", "سبحانك اللهم وبحمدك، أشهد أن لا إله إلا أنت، أستغفرك وأتوب إليك", 1],
+    ["d040", "حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم", 7],
+    ["d041", "حسبنا الله ونعم الوكيل", 7],
+    ["d042", "إنا لله وإنا إليه راجعون", null],
+    ["d043", "اللهم إني أعوذ بك من الفتن ما ظهر منها وما بطن", null],
+    ["d044", "اللهم يا مقلب القلوب ثبت قلبي على دينك", null],
+    ["d045", "اللهم إني أسألك حسن الخاتمة", null],
+    ["d046", "اللهم توفني مسلماً وألحقني بالصالحين", null]
+  ]}
+];
+
+const THEMES = [["green", "الأخضر والكريمي"], ["dark", "ليلي"], ["brown", "بني دافئ"]];
+const SHAPES = [["0", "دائرة"], ["1", "مربع مدور"], ["2", "كبسولة"]];
+
+const KEY_COUNTS = "adhkar_counts";
+const KEY_SETTINGS = "adhkar_settings";
+
+let counts = JSON.parse(localStorage.getItem(KEY_COUNTS) || "{}");
+let settings = Object.assign(
+  { theme: "green", shape: "0" },
+  JSON.parse(localStorage.getItem(KEY_SETTINGS) || "{}")
+);
+
+const targetOf = {};
+GROUPS.forEach(g => g.items.forEach(([id, , t]) => targetOf[id] = t));
+
+const $ = id => document.getElementById(id);
+const saveCounts = () => localStorage.setItem(KEY_COUNTS, JSON.stringify(counts));
+const saveSettings = () => localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings));
+
+function applySettings() {
+  document.body.dataset.theme = settings.theme;
+  document.body.dataset.style = settings.shape;
+}
+
+function renderSettings() {
+  $("themes").innerHTML = THEMES.map(([k, n]) =>
+    `<button class="opt ${settings.theme === k ? "active" : ""}" data-theme-opt="${k}">${n}</button>`
+  ).join("");
+  $("shapes").innerHTML = SHAPES.map(([k, n]) =>
+    `<button class="opt ${settings.shape === k ? "active" : ""}" data-shape-opt="${k}">${n}</button>`
+  ).join("");
+}
+
+function cardHTML(id, text, target) {
+  const c = counts[id] || 0;
+  const done = target !== null && c >= target;
+  return `
+    <div class="card">
+      <p class="dhikr">${text}</p>
+      <div class="row">
+        <button class="counter ${done ? "done" : ""}" data-id="${id}">
+          <span class="num">${c}</span>
+          ${target !== null ? `<span class="of">من ${target}</span>` : ""}
+        </button>
+        <button class="reset" data-reset="${id}" aria-label="تصفير">↺</button>
+      </div>
+    </div>`;
+}
+
+function renderList() {
+  $("list").innerHTML = GROUPS.map(g =>
+    `<h2>${g.title}</h2>` + g.items.map(([id, text, t]) => cardHTML(id, text, t)).join("")
+  ).join("");
+}
+
+function refreshCounter(id) {
+  const btn = document.querySelector(`.counter[data-id="${id}"]`);
+  if (!btn) return;
+  const c = counts[id] || 0;
+  const t = targetOf[id];
+  btn.classList.toggle("done", t !== null && c >= t);
+  btn.querySelector(".num").textContent = c;
+}
+
+$("list").addEventListener("click", e => {
+  const btn = e.target.closest(".counter");
+  if (btn) {
+    const id = btn.dataset.id;
+    counts[id] = (counts[id] || 0) + 1;
+    saveCounts();
+    refreshCounter(id);
+    if (navigator.vibrate) {
+      navigator.vibrate(targetOf[id] !== null && counts[id] === targetOf[id] ? [200, 100, 200] : 30);
+    }
+    return;
+  }
+  const r = e.target.closest(".reset");
+  if (r) {
+    delete counts[r.dataset.reset];
+    saveCounts();
+    refreshCounter(r.dataset.reset);
+  }
+});
+
+$("gear").addEventListener("click", () => $("settings").classList.toggle("open"));
+
+$("settings").addEventListener("click", e => {
+  const t = e.target.closest("[data-theme-opt]");
+  if (t) {
+    settings.theme = t.dataset.themeOpt;
+    saveSettings(); applySettings(); renderSettings();
+    return;
+  }
+  const s = e.target.closest("[data-shape-opt]");
+  if (s) {
+    settings.shape = s.dataset.shapeOpt;
+    saveSettings(); applySettings(); renderSettings();
+    return;
+  }
+  if (e.target.id === "resetAll" && confirm("هل تريد تصفير جميع العدادات؟")) {
+    counts = {};
+    saveCounts();
+    renderList();
+  }
+});
+
+applySettings();
+renderSettings();
+renderList();
+</script>
+</body>
+</html>
