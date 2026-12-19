@@ -38,20 +38,37 @@ header button {
   font-size: 24px; cursor: pointer; padding: 4px 8px;
 }
 main { padding: 12px; max-width: 640px; margin: 0 auto; }
-h2 { font-size: 26px; color: var(--accent); margin: 22px 4px 4px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+h2 {
+  grid-column: 1 / -1;
+  font-size: 26px; color: var(--accent);
+  margin: 18px 4px 2px;
+}
 .card {
   background: var(--surface); border-radius: 18px;
-  padding: 16px 14px 8px; margin: 10px 0;
+  padding: 12px 8px 6px;
   box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: space-between;
+  gap: 8px;
 }
-.dhikr { font-size: 22px; line-height: 1.9; text-align: center; margin: 0 0 8px; }
-.row { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.dhikr {
+  font-size: 19px; line-height: 1.8;
+  text-align: center; margin: 0;
+}
+.row { display: flex; align-items: center; gap: 4px; }
+
 .counter {
   background: var(--primary); color: var(--on-primary);
   border: none; cursor: pointer;
   font-family: 'Thmanyah', 'Amiri', sans-serif;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  width: 88px; height: 88px; border-radius: 50%;
+  width: 80px; height: 80px; border-radius: 50%;
   box-shadow: 0 3px 6px rgba(0,0,0,.25);
   -webkit-tap-highlight-color: transparent; user-select: none;
   transition: transform .08s;
@@ -62,14 +79,16 @@ h2 { font-size: 26px; color: var(--accent); margin: 22px 4px 4px; }
 .counter.done { background: var(--accent); }
 body[data-style="1"] .counter { border-radius: 18px; }
 body[data-style="2"] .counter {
-  width: 130px; height: 64px; border-radius: 999px;
-  flex-direction: row; gap: 8px;
+  width: 116px; height: 56px; border-radius: 999px;
+  flex-direction: row; gap: 6px;
 }
 body[data-style="2"] .counter .of { margin-top: 0; }
+
 .reset {
   background: none; border: none; color: var(--accent);
-  font-size: 22px; cursor: pointer; padding: 6px 10px;
+  font-size: 22px; cursor: pointer; padding: 4px 8px;
 }
+
 #settings { display: none; }
 #settings.open { display: block; }
 .setting-title { font-weight: 700; color: var(--accent); margin: 16px 0 6px; font-size: 20px; }
@@ -96,6 +115,8 @@ body[data-style="2"] .counter .of { margin-top: 0; }
     <div id="themes"></div>
     <div class="setting-title">شكل زر العداد</div>
     <div id="shapes"></div>
+    <div class="setting-title">الصوت</div>
+    <div id="sounds"></div>
     <div class="setting-title">إعادة الضبط</div>
     <button class="opt danger" id="resetAll">تصفير كل العدادات</button>
   </section>
@@ -105,24 +126,24 @@ body[data-style="2"] .counter .of { margin-top: 0; }
 <script>
 const GROUPS = [
   { title: "التسبيح والتحميد", items: [
-    ["d001", "سبحان الله", 33],
-    ["d002", "الحمد لله", 33],
+    ["d001", "سبحان الله", null],
+    ["d002", "الحمد لله", null],
     ["d003", "لا إله إلا الله", null],
-    ["d004", "الله أكبر", 34],
+    ["d004", "الله أكبر", null],
     ["d005", "لا حول ولا قوة إلا بالله", null],
-    ["d006", "سبحان الله وبحمده", 100],
+    ["d006", "سبحان الله وبحمده", null],
     ["d007", "سبحان الله العظيم", null],
     ["d008", "سبحان الله وبحمده، سبحان الله العظيم", null],
     ["d009", "سبحان الله العظيم وبحمده", null],
     ["d010", "سبحان الله والحمد لله ولا إله إلا الله والله أكبر", null],
-    ["d011", "سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته", 3],
-    ["d012", "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير", 100]
+    ["d011", "سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته", null],
+    ["d012", "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير", null]
   ]},
   { title: "الاستغفار والدعاء", items: [
-    ["d013", "أستغفر الله وأتوب إليه", 100],
+    ["d013", "أستغفر الله وأتوب إليه", null],
     ["d014", "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه", null],
     ["d015", "اللهم اغفر لي وتب عليَّ، إنك أنت التواب الرحيم", null],
-    ["d016", "اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليَّ، وأبوء بذنبي، فاغفر لي؛ فإنه لا يغفر الذنوب إلا أنت", 1],
+    ["d016", "اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليَّ، وأبوء بذنبي، فاغفر لي؛ فإنه لا يغفر الذنوب إلا أنت", null],
     ["d017", "اللهم أعني على ذكرك وشكرك وحسن عبادتك", null],
     ["d018", "يا حي يا قيوم، برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين", null],
     ["d019", "اللهم إني أسألك العفو والعافية في الدنيا والآخرة", null],
@@ -132,26 +153,26 @@ const GROUPS = [
     ["d023", "اللهم اغفر لي ذنبي كله، دقَّه وجلَّه، وأوله وآخره، وعلانيته وسرَّه", null]
   ]},
   { title: "أذكار الصباح والمساء", items: [
-    ["d024", "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم", 3],
-    ["d025", "رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً", 3],
+    ["d024", "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم", null],
+    ["d025", "رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً", null],
     ["d026", "اللهم لك الحمد كما ينبغي لجلال وجهك وعظيم سلطانك", null],
-    ["d027", "اللهم إني أصبحت أشهدك وأشهد حملة عرشك وملائكتك وجميع خلقك أنك أنت الله لا إله إلا أنت وحدك لا شريك لك وأن محمداً عبدك ورسولك", 4],
-    ["d028", "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير", 1],
-    ["d029", "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير", 1],
-    ["d030", "اللهم فاطر السماوات والأرض، عالم الغيب والشهادة، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت، أعوذ بك من شر نفسي وشر الشيطان وشِركه", 1],
-    ["d031", "اللهم إني أسألك خير هذا اليوم وخير ما بعده، وأعوذ بك من شر هذا اليوم وشر ما بعده", 1],
-    ["d032", "اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والبخل والجبن، وضَلَع الدَّين وغلبة الرجال", 1],
-    ["d033", "اللهم إني أعوذ بك من زوال نعمتك، وتحوّل عافيتك، وفجاءة نقمتك، وجميع سخطك", 1]
+    ["d027", "اللهم إني أصبحت أشهدك وأشهد حملة عرشك وملائكتك وجميع خلقك أنك أنت الله لا إله إلا أنت وحدك لا شريك لك وأن محمداً عبدك ورسولك", null],
+    ["d028", "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير", null],
+    ["d029", "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير", null],
+    ["d030", "اللهم فاطر السماوات والأرض، عالم الغيب والشهادة، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت، أعوذ بك من شر نفسي وشر الشيطان وشِركه", null],
+    ["d031", "اللهم إني أسألك خير هذا اليوم وخير ما بعده، وأعوذ بك من شر هذا اليوم وشر ما بعده", null],
+    ["d032", "اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والبخل والجبن، وضَلَع الدَّين وغلبة الرجال", null],
+    ["d033", "اللهم إني أعوذ بك من زوال نعمتك، وتحوّل عافيتك، وفجاءة نقمتك، وجميع سخطك", null]
   ]},
   { title: "أدعية متفرقة", items: [
-    ["d034", "اللهم إني أسألك الجنة وأعوذ بك من النار", 3],
+    ["d034", "اللهم إني أسألك الجنة وأعوذ بك من النار", null],
     ["d035", "اللهم إني ظلمت نفسي ظلماً كثيراً، ولا يغفر الذنوب إلا أنت، فاغفر لي مغفرة من عندك وارحمني، إنك أنت الغفور الرحيم", null],
     ["d036", "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار", null],
     ["d037", "رب اغفر لي وارحمني واهدني وعافني وارزقني", null],
     ["d038", "اللهم صلِّ وسلم على نبينا محمد", null],
-    ["d039", "سبحانك اللهم وبحمدك، أشهد أن لا إله إلا أنت، أستغفرك وأتوب إليك", 1],
-    ["d040", "حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم", 7],
-    ["d041", "حسبنا الله ونعم الوكيل", 7],
+    ["d039", "سبحانك اللهم وبحمدك، أشهد أن لا إله إلا أنت، أستغفرك وأتوب إليك", null],
+    ["d040", "حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم", null],
+    ["d041", "حسبنا الله ونعم الوكيل", null],
     ["d042", "إنا لله وإنا إليه راجعون", null],
     ["d043", "اللهم إني أعوذ بك من الفتن ما ظهر منها وما بطن", null],
     ["d044", "اللهم يا مقلب القلوب ثبت قلبي على دينك", null],
@@ -162,13 +183,18 @@ const GROUPS = [
 
 const THEMES = [["green", "الأخضر والكريمي"], ["dark", "ليلي"], ["brown", "بني دافئ"]];
 const SHAPES = [["0", "دائرة"], ["1", "مربع مدور"], ["2", "كبسولة"]];
+const SOUNDS = [
+  ["gen", "نغمة مولّدة", null],
+  ["bead", "حبة السبحة", "bead.mp3"],
+  // أضف أصواتك هنا بالشكل نفسه، مثال: ["wood", "خشب", "wood.mp3"],
+];
 
 const KEY_COUNTS = "adhkar_counts";
 const KEY_SETTINGS = "adhkar_settings";
 
 let counts = JSON.parse(localStorage.getItem(KEY_COUNTS) || "{}");
 let settings = Object.assign(
-  { theme: "green", shape: "0" },
+  { theme: "green", shape: "0", sound: "gen" },
   JSON.parse(localStorage.getItem(KEY_SETTINGS) || "{}")
 );
 
@@ -176,26 +202,50 @@ const targetOf = {};
 GROUPS.forEach(g => g.items.forEach(([id, , t]) => targetOf[id] = t));
 
 const $ = id => document.getElementById(id);
-  let audioCtx = null;
+const saveCounts = () => localStorage.setItem(KEY_COUNTS, JSON.stringify(counts));
+const saveSettings = () => localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings));
+
+const buffers = {};
+let audioCtx = null;
+
+function getCtx() {
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+async function loadSound(key, url) {
+  if (!url || buffers[key]) return;
+  try {
+    const res = await fetch(url);
+    buffers[key] = await getCtx().decodeAudioData(await res.arrayBuffer());
+  } catch (e) {}
+}
+
 function playClick(strong) {
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
+    const ctx = getCtx();
+    const key = settings.sound || 'gen';
+    if (buffers[key]) {
+      const src = ctx.createBufferSource();
+      src.buffer = buffers[key];
+      src.connect(ctx.destination);
+      src.start();
+      return;
+    }
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
     o.type = 'square';
     o.frequency.value = strong ? 900 : 1600;
-    const t = audioCtx.currentTime;
+    const t = ctx.currentTime;
     g.gain.setValueAtTime(0.25, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
     o.connect(g);
-    g.connect(audioCtx.destination);
+    g.connect(ctx.destination);
     o.start(t);
     o.stop(t + 0.06);
   } catch (e) {}
 }
-const saveCounts = () => localStorage.setItem(KEY_COUNTS, JSON.stringify(counts));
-const saveSettings = () => localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings));
 
 function applySettings() {
   document.body.dataset.theme = settings.theme;
@@ -208,6 +258,9 @@ function renderSettings() {
   ).join("");
   $("shapes").innerHTML = SHAPES.map(([k, n]) =>
     `<button class="opt ${settings.shape === k ? "active" : ""}" data-shape-opt="${k}">${n}</button>`
+  ).join("");
+  $("sounds").innerHTML = SOUNDS.map(([k, n]) =>
+    `<button class="opt ${settings.sound === k ? "active" : ""}" data-sound-opt="${k}">${n}</button>`
   ).join("");
 }
 
@@ -229,7 +282,9 @@ function cardHTML(id, text, target) {
 
 function renderList() {
   $("list").innerHTML = GROUPS.map(g =>
-    `<h2>${g.title}</h2>` + g.items.map(([id, text, t]) => cardHTML(id, text, t)).join("")
+    `<div class="grid"><h2>${g.title}</h2>` +
+    g.items.map(([id, text, t]) => cardHTML(id, text, t)).join("") +
+    `</div>`
   ).join("");
 }
 
@@ -249,7 +304,7 @@ $("list").addEventListener("click", e => {
     counts[id] = (counts[id] || 0) + 1;
     saveCounts();
     refreshCounter(id);
-        const reached = targetOf[id] !== null && counts[id] === targetOf[id];
+    const reached = targetOf[id] !== null && counts[id] === targetOf[id];
     playClick(reached);
     if (navigator.vibrate) navigator.vibrate(reached ? [200, 100, 200] : 30);
     return;
@@ -277,6 +332,12 @@ $("settings").addEventListener("click", e => {
     saveSettings(); applySettings(); renderSettings();
     return;
   }
+  const so = e.target.closest("[data-sound-opt]");
+  if (so) {
+    settings.sound = so.dataset.soundOpt;
+    saveSettings(); renderSettings(); playClick(false);
+    return;
+  }
   if (e.target.id === "resetAll" && confirm("هل تريد تصفير جميع العدادات؟")) {
     counts = {};
     saveCounts();
@@ -287,7 +348,8 @@ $("settings").addEventListener("click", e => {
 applySettings();
 renderSettings();
 renderList();
+SOUNDS.forEach(([k, , u]) => loadSound(k, u));
 </script>
-  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
