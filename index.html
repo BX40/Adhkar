@@ -176,6 +176,24 @@ const targetOf = {};
 GROUPS.forEach(g => g.items.forEach(([id, , t]) => targetOf[id] = t));
 
 const $ = id => document.getElementById(id);
+  let audioCtx = null;
+function playClick(strong) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'square';
+    o.frequency.value = strong ? 900 : 1600;
+    const t = audioCtx.currentTime;
+    g.gain.setValueAtTime(0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start(t);
+    o.stop(t + 0.06);
+  } catch (e) {}
+}
 const saveCounts = () => localStorage.setItem(KEY_COUNTS, JSON.stringify(counts));
 const saveSettings = () => localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings));
 
@@ -231,9 +249,9 @@ $("list").addEventListener("click", e => {
     counts[id] = (counts[id] || 0) + 1;
     saveCounts();
     refreshCounter(id);
-    if (navigator.vibrate) {
-      navigator.vibrate(targetOf[id] !== null && counts[id] === targetOf[id] ? [200, 100, 200] : 30);
-    }
+        const reached = targetOf[id] !== null && counts[id] === targetOf[id];
+    playClick(reached);
+    if (navigator.vibrate) navigator.vibrate(reached ? [200, 100, 200] : 30);
     return;
   }
   const r = e.target.closest(".reset");
